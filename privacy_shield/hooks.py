@@ -6,8 +6,8 @@ app_email = "webdevelopersriaas@gmail.com"
 app_license = "MIT"
 required_apps = ["SRDevPortal/sriaas_role_permissions"]
 before_install = "privacy_shield.install.before_install"
-after_install = "privacy_shield.install.sync_fields"
-after_migrate = "privacy_shield.install.sync_fields"
+after_install = "privacy_shield.install.sync_available_fields"
+after_migrate = "privacy_shield.install.sync_available_fields"
 # No global ORM, response or save hooks until integration acceptance passes.
 
 # Installed after dedupe: route into the clinic-owned adapter, which explicitly

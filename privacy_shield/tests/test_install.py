@@ -29,6 +29,35 @@ class InstallTests(unittest.TestCase):
                 self.assertFalse(row.get("search_index"))
                 self.assertEqual(row["allow_on_submit"], 1)
 
+    def test_clinic_sources_are_synced_after_clinic_setup(self):
+        clinic_sources = {"apt_mobile_number", "sr_pe_mobile"}
+        available_clinic_sources = set()
+
+        def has_field(name):
+            return name not in clinic_sources or name in available_clinic_sources
+
+        def get_field(name):
+            if name.startswith("mask_") or not has_field(name):
+                return None
+            return SimpleNamespace(permlevel=0)
+
+        meta = SimpleNamespace(has_field=has_field, get_field=get_field)
+        db = SimpleNamespace(exists=lambda *args: True)
+        with patch.object(frappe, "db", db), patch.object(frappe, "get_meta", return_value=meta), \
+             patch("frappe.custom.doctype.custom_field.custom_field.create_custom_fields") as create:
+            install.before_install()
+            install.sync_available_fields()
+            initial_fields = create.call_args.args[0]
+            self.assertIn("Patient", initial_fields)
+            self.assertNotIn("Patient Appointment", initial_fields)
+            self.assertNotIn("Patient Encounter", initial_fields)
+
+            available_clinic_sources.update(clinic_sources)
+            install.sync_fields()
+            final_fields = create.call_args.args[0]
+            self.assertEqual(final_fields["Patient Appointment"][0]["fieldname"], "mask_mobile")
+            self.assertEqual(final_fields["Patient Encounter"][0]["fieldname"], "mask_mobile")
+
     def test_missing_source_aborts(self):
         meta = SimpleNamespace(has_field=lambda name: False)
         with patch.object(frappe, "db", SimpleNamespace(exists=lambda *args: True)), \
