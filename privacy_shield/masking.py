@@ -15,11 +15,12 @@ def mask_number(value):
 def virtual_expression(source):
     if not source or not source.replace("_", "").isalnum():
         raise ValueError("Invalid source field")
-    # RestrictedPython expression: no imports, database queries or custom globals.
+    # Frappe safe_eval blocks lambdas and assignment expressions. Bind the
+    # intermediate values in a comprehension; doc is only in eval_locals.
     return (
-        "(lambda v: '' if not v else '[masked]' if "
-        "any(c not in '0123456789 +()-' for c in v) else "
-        "(lambda d: '[masked]' if not d or sum(1 for c in d) > 15 else '*' * sum(1 for c in d) if sum(1 for c in d) <= 4 "
-        "else '*' * (sum(1 for c in d)-4) + d[-4:])(''.join(c for c in v if c in '0123456789')))"
-        f"((doc.get({source!r}) or '').strip())"
+        "['' if not v else '[masked]' if "
+        "any(c not in '0123456789 +()-' for c in v) or not d or sum(1 for c in d) > 15 "
+        "else '*' * sum(1 for c in d) if sum(1 for c in d) <= 4 else '*' * (sum(1 for c in d)-4) + d[-4:] "
+        f"for v in [(doc.get({source!r}) or '').strip()] "
+        "for d in [''.join(c for c in v if c in '0123456789')]][0]"
     )

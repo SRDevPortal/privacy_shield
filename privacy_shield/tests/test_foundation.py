@@ -82,7 +82,7 @@ class FoundationTests(unittest.TestCase):
     def test_virtual_expression_in_frappe(self):
         from frappe.utils.safe_exec import safe_eval, get_python_builtins
         globals_for_virtual = {**get_python_builtins(), "_getiter_": iter}
-        for value in ["9876543210 1234567890", None, "", "12", "1234", "9876543210", "+91 (98765) 43210", "123/456", "---"]:
+        for value in ["9876543210 1234567890", None, "", "12", "1234", "9876543210", "+91 (98765) 43210", "123/456", "---", "   ", "12345", "123456789012345", "1234567890123456", "????", "call 12345"]:
             with self.subTest(value=value):
                 self.assertEqual(safe_eval(virtual_expression("phone"), eval_globals=globals_for_virtual.copy(), eval_locals={"doc": {"phone": value}}), mask_number(value))
 

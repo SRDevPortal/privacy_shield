@@ -49,7 +49,8 @@ def before_install():
 
 def sync_fields(*, defer_clinic_fields=False):
     from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
-    create_custom_fields(build_fields(defer_clinic_fields=defer_clinic_fields))
+    # Refresh stored options as well as creating fields on first installation.
+    create_custom_fields(build_fields(defer_clinic_fields=defer_clinic_fields), update=True)
 
 
 def sync_available_fields():
